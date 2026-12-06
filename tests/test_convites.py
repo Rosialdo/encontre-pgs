@@ -67,9 +67,9 @@ def test_aceite_completo_cria_conta_do_convite(client, igreja):
     assert resposta.status_code == 302
     assert resposta["Location"] == "/convite/aceitar/"
     assert token not in resposta["Location"]
-    assert resposta["Referrer-Policy"] == "no-referrer"
+    assert resposta["Referrer-Policy"] == "same-origin"
     formulario = client.get("/convite/aceitar/")
-    assert formulario["Referrer-Policy"] == "no-referrer"
+    assert formulario["Referrer-Policy"] == "same-origin"
     assert "no-store" in formulario["Cache-Control"]
 
     resposta = client.post("/convite/aceitar/", _dados_aceite(telefone="(95) 99999-0000"))

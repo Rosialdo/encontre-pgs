@@ -73,7 +73,7 @@ Decisões tomadas durante a implementação que não estão (ou detalham o que e
 ### D-M1-03 · Recuperação de senha com token próprio — *aprovada pelo autor*
 - `TokenRecuperacaoSenha` (sha256, 1 h, uso único). Pedir um novo token apaga os anteriores ainda não usados. A resposta é sempre a mesma, exista ou não a conta; conta inativa não recebe e-mail.
 - Redefinir a senha incrementa `versao_sessao`: todas as sessões caem.
-- Links com token (convite e senha) seguem o padrão do Django: o GET guarda o id na sessão e redireciona para uma URL sem token. As páginas com token, segredo TOTP ou códigos enviam `Referrer-Policy: no-referrer` e `Cache-Control: no-store`.
+- Links com token (convite e senha) seguem o padrão do Django: o GET guarda o id na sessão e redireciona para uma URL sem token. As páginas com token, segredo TOTP ou códigos enviam `Referrer-Policy: same-origin` e `Cache-Control: no-store`. **Não** usar `no-referrer`: com ele o navegador manda `Origin: null` no POST e o CSRF do Django recusa o formulário (bug achado na gravação do tutorial; coberto por `tests/test_csrf_navegador.py`).
 - Os e-mails são enviados **depois** do bloco atômico que grava o token, nunca dentro dele.
 
 ### D-M1-04 · Campos novos de `Usuario` e `Convite` — *aprovada pelo autor*

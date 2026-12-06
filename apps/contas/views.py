@@ -52,9 +52,13 @@ BACKEND_PADRAO = "django.contrib.auth.backends.ModelBackend"
 
 
 def _privado(resposta):
-    """Páginas com token, segredo ou códigos: sem cache e sem Referer."""
+    """Páginas com token, segredo ou códigos: sem cache e sem Referer para fora.
+
+    ``same-origin`` e não ``no-referrer``: com ``no-referrer`` o navegador envia
+    ``Origin: null`` no POST do formulário e o CSRF do Django o recusa (403).
+    """
     resposta.headers["Cache-Control"] = "no-store"
-    resposta.headers["Referrer-Policy"] = "no-referrer"
+    resposta.headers["Referrer-Policy"] = "same-origin"
     return resposta
 
 

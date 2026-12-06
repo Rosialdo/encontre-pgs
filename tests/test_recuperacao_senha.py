@@ -78,7 +78,7 @@ def test_token_nao_fica_na_url_do_formulario(client, lider):
     resposta = client.get(f"/senha/redefinir/{_token_do_email()}/")
     assert resposta.status_code == 302
     assert resposta["Location"] == "/senha/redefinir/"
-    assert resposta["Referrer-Policy"] == "no-referrer"
+    assert resposta["Referrer-Policy"] == "same-origin"
 
 
 def test_token_expirado_nao_funciona(lider):
