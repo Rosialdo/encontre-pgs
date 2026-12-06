@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Painel · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<h1>Olá, {{ user.nome }}</h1>
+<p>{{ user.get_papel_display }}{% if user.igreja %} · {{ user.igreja.nome }}{% endif %}</p>
+<nav aria-label="Painel">
+  <ul>
+    {% if gestor %}
+      <li><a href="{% url 'painel:convites' %}">Convites</a></li>
+      <li><a href="{% url 'painel:usuarios' %}">Usuários</a></li>
+    {% endif %}
+    <li><a href="{% url 'contas:seguranca' %}">Segurança da conta</a></li>
+  </ul>
+</nav>
+<p><small>A gestão de Pequenos Grupos chega em breve.</small></p>
+{% endblock %}
