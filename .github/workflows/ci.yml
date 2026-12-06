@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: make check (lint, segurança, testes, check --deploy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # O contêiner roda como uid 10001; precisa gravar o .env gerado no checkout.
+      - name: Permissões do checkout para o contêiner
+        run: chmod -R a+rwX .
+
+      - name: Gera .env com segredos descartáveis
+        run: make env
+
+      - name: Build da imagem (Python 3.12, GDAL 3.10)
+        run: make build
+
+      - name: make check
+        run: make check
+
+      - name: Encerra contêineres
+        if: always()
+        run: docker compose down -v
