@@ -27,7 +27,7 @@ Localizador público de **Pequenos Grupos (PGs)** da Igreja Adventista na **áre
 - Auth: `argon2-cffi`, `django-otp` (TOTP) + `qrcode`, `django-axes`
 - Segurança: `django-csp`, `django-ratelimit`, `cryptography` (Fernet/MultiFernet)
 - Config: `django-environ` · Arquivos estáticos: `whitenoise` · Servidor: `gunicorn` + **Caddy**
-- Rotinas: `manage.py tarefas_diarias` executado por **supercronic** (contêiner `cron`). **Sem Celery/Redis.**
+- Rotinas: `manage.py tarefas_diarias` executado por **supercronic** (contêiner `cron`). **Sem Celery/Redis; memcached permitido apenas para cache e rate limit.**
 - Testes/qualidade: `pytest`, `pytest-django`, `factory-boy`, `coverage`, `ruff`, `bandit`, `pip-audit`
 - Dependências fixadas em `requirements/*.txt` (gerados com `pip-tools`). Só adicione dependência de código aberto, mantida e com justificativa no PR.
 

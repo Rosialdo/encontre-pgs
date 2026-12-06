@@ -71,11 +71,13 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Cache compartilhado entre processos, sem Redis. Backend do rate limit: ver DECISOES D-M0-06.
+# Memcached: cache compartilhado entre processos e backend do rate limit [SEC-24].
+# Sem Redis. Ver DECISOES D-M1-01.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "cache_django",
+        "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+        "LOCATION": env("MEMCACHED_LOCATION"),
+        "OPTIONS": {"connect_timeout": 1, "timeout": 1},
     }
 }
 

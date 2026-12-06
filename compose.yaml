@@ -12,11 +12,14 @@ x-app: &app
       required: false
   environment:
     DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
+    MEMCACHED_LOCATION: ${MEMCACHED_LOCATION:-memcached:11211}
   volumes:
     - .:/app
   depends_on:
     db:
       condition: service_healthy
+    memcached:
+      condition: service_started
 
 services:
   db:
@@ -37,6 +40,14 @@ services:
       timeout: 5s
       retries: 20
     # Sem porta publicada: só a rede interna alcança o banco [SEC-15].
+    networks: [interna]
+
+  # Só cache e rate limit (DECISOES D-M1-01). Sem volume, sem porta publicada,
+  # só rede interna; UDP desligado.
+  memcached:
+    image: memcached:1.6.46-alpine3.25
+    command: ["-m", "64", "-U", "0"]
+    read_only: true
     networks: [interna]
 
   web:

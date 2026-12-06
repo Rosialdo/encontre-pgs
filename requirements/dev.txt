@@ -880,6 +880,13 @@ pygments==2.21.0 \
     # via
     #   pytest
     #   rich
+pymemcache==4.0.0 \
+    --hash=sha256:27bf9bd1bbc1e20f83633208620d56de50f14185055e49504f4f5e94e94aff94 \
+    --hash=sha256:f507bc20e0dc8d562f8df9d872107a278df049fa496805c1431b926f3ddd0eab
+    # via
+    #   -c base.txt
+    #   -c prod.txt
+    #   -r base.in
 pyparsing==3.3.3 \
     --hash=sha256:928ae7e20211f3b6f3915a72f06a0cfd29ab9d24279dd6346b6b1a7146397d36 \
     --hash=sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4

@@ -20,7 +20,6 @@ build:
 
 migrate:
 	$(RUN) python manage.py migrate
-	$(RUN) python manage.py createcachetable
 
 superuser: ## comando criar_coordenacao chega no M1
 	$(RUN) python manage.py criar_coordenacao
