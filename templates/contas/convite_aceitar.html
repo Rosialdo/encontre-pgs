@@ -3,7 +3,7 @@
 {% block conteudo %}
 <article>
   <h1>Ativar sua conta</h1>
-  <p>Você foi convidado(a) como <strong>{{ convite.get_papel_display }}</strong>{% if convite.igreja %} da igreja <strong>{{ convite.igreja.nome }}</strong>{% endif %}. Seu login será o e-mail que recebeu o convite.</p>
+  <p>Você foi convidado(a) como <strong>{{ convite.get_papel_display }}</strong>{% if convite.igreja %} em <strong>{{ convite.igreja.nome }}</strong>{% endif %}. Seu login será o e-mail que recebeu o convite.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<p class="mensagem mensagem-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
