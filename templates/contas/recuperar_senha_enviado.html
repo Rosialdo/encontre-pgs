@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Verifique seu e-mail · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Verifique seu e-mail</h1>
+  <p>Se o e-mail informado estiver cadastrado, você receberá em instantes um link para criar uma nova senha. O link vale por 1 hora e só pode ser usado uma vez.</p>
+  <p><a href="{% url 'contas:entrar' %}">Voltar para entrar</a></p>
+</article>
+{% endblock %}

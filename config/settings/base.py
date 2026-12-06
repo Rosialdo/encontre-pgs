@@ -19,16 +19,21 @@ if not ADMIN_URL.endswith("/") or ADMIN_URL.startswith("/"):
     raise environ.ImproperlyConfigured("ADMIN_URL deve ser relativa e terminar com '/'.")
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.admin.AdminComMFAConfig",  # Django Admin exige MFA [SEC-26]
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.gis",
+    "django_otp",
+    "axes",
     "apps.core",
+    "apps.auditoria",
     "apps.igrejas",
     "apps.contas",
+    "apps.privacidade",
+    "apps.painel",
     "apps.publico",
 ]
 
@@ -42,8 +47,13 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "apps.contas.middleware.ExpiracaoSessaoPorPapelMiddleware",
+    "apps.contas.middleware.MFAObrigatorioMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Último, como pede o django-axes.
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -83,24 +93,72 @@ CACHES = {
 
 AUTH_USER_MODEL = "contas.Usuario"
 LOGIN_URL = "/entrar/"
+LOGIN_REDIRECT_URL = "/painel/"
+LOGOUT_REDIRECT_URL = "/"
+
+# Axes primeiro: recusa tentativas de quem está bloqueado antes de checar a senha.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Endereço público usado nos links dos e-mails (nunca o cabeçalho Host).
+SITE_URL = env("SITE_URL", default="http://localhost:8080")
+# Proxies reversos confiáveis à frente do Django (Caddy = 1). Ver core.rede.ip_do_cliente.
+NUM_PROXIES = env.int("NUM_PROXIES", default=0)
 
 # Argon2id como primeiro hasher [SEC-04].
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
-# Sem regras de composição e sem expiração [SEC-02]. Regra 15/8 conforme MFA entra no M1.
+# Sem regras de composição e sem expiração [SEC-01, SEC-02, SEC-03].
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
         "OPTIONS": {"user_attributes": ("nome", "email")},
     },
+    # 15 caracteres sem MFA, 8 com MFA; máximo 128.
+    {"NAME": "apps.contas.validadores.ComprimentoConformeMFAValidator"},
+    # Lista ampliada (NCSC/HIBP via SecLists, ~100 mil). Ver data/VERSOES.md.
     {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-        "OPTIONS": {"min_length": 15},
+        "NAME": "apps.contas.validadores.SenhaComumValidator",
+        "OPTIONS": {
+            "password_list_path": BASE_DIR / "data" / "senhas" / "senhas-comuns-ncsc-100k.txt.gz"
+        },
     },
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
+
+# Bloqueio de login: conta + IP, 5 falhas em 15 min, 15 min dobrando até 24 h [SEC-06].
+AXES_ENABLED = True
+AXES_FAILURE_LIMIT = 5
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_COOLOFF_TIME = "apps.contas.axes.tempo_de_bloqueio"
+AXES_RESET_ON_SUCCESS = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_DISABLE_ACCESS_LOG = True  # sem histórico de logins com e-mail e IP
+AXES_USERNAME_FORM_FIELD = "username"
+AXES_USERNAME_CALLABLE = "apps.contas.axes.normalizar_usuario"
+AXES_CLIENT_IP_CALLABLE = "apps.core.rede.ip_do_cliente"
+AXES_CLIENT_STR_CALLABLE = "apps.contas.axes.descrever_cliente"
+AXES_LOCKOUT_CALLABLE = "apps.contas.axes.resposta_bloqueio"
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_VERBOSE = False
+AXES_SENSITIVE_PARAMETERS = [
+    "username",
+    "ip_address",
+    "email",
+    "password",
+    "senha1",
+    "senha2",
+    "senha_atual",
+    "codigo",
+    "csrfmiddlewaretoken",
+]
+
+# Versões vigentes dos textos legais (apps/privacidade/textos/) [RF-21, LGPD-03].
+TERMOS_VERSAO = "0.1-provisorio"
+CONSENTIMENTO_VERSAO = "0.1-provisorio"
 
 # Idioma e fuso [RNF-05].
 LANGUAGE_CODE = "pt-br"
@@ -123,11 +181,13 @@ FIELD_ENCRYPTION_KEYS = env.list("FIELD_ENCRYPTION_KEYS", default=[])
 BV_BBOX = (-60.80, 2.74, -60.62, 2.90)
 BV_CENTRO = (2.8235, -60.6758)
 
-# Sessão e cookies [SEC-07]. Timeouts por papel entram no M1.
+# Sessão e cookies [SEC-07]. Inatividade por papel: apps.contas.middleware.
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 12 * 60 * 60
+SESSAO_INATIVIDADE_ADMIN = 30 * 60
+SESSAO_INATIVIDADE_LIDER = 12 * 60 * 60
 
 # Cabeçalhos de segurança [SEC-22].
 SECURE_CONTENT_TYPE_NOSNIFF = True

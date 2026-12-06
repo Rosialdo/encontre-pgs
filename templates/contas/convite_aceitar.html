@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Ativar conta · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Ativar sua conta</h1>
+  <p>Você foi convidado(a) como <strong>{{ convite.get_papel_display }}</strong>{% if convite.igreja %} da igreja <strong>{{ convite.igreja.nome }}</strong>{% endif %}. Seu login será o e-mail que recebeu o convite.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="mensagem mensagem-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {{ form.nome.as_field_group }}
+    {{ form.telefone.as_field_group }}
+    {{ form.senha1.as_field_group }}
+    {{ form.senha2.as_field_group }}
+
+    <h2>{{ termos.titulo }}</h2>
+    <p><small>Versão {{ termos.versao }} · <a href="{% url 'privacidade:termos' %}" target="_blank" rel="noopener">abrir em outra aba</a></small></p>
+    <div class="texto-legal" tabindex="0" role="region" aria-label="{{ termos.titulo }}">
+      {% for paragrafo in termos.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
+    </div>
+    {{ form.aceito_termos.as_field_group }}
+
+    <h2>{{ consentimento.titulo }}</h2>
+    <p><small>Versão {{ consentimento.versao }}</small></p>
+    <div class="texto-legal" tabindex="0" role="region" aria-label="{{ consentimento.titulo }}">
+      {% for paragrafo in consentimento.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
+    </div>
+    {{ form.consentimento.as_field_group }}
+
+    <button type="submit">Criar minha conta</button>
+  </form>
+</article>
+{% endblock %}

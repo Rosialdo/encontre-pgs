@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Segurança da conta · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<h1>Segurança da conta</h1>
+
+<article>
+  <h2>Verificação em duas etapas</h2>
+  {% if mfa_ativo %}
+    <p>Ativada. Códigos de recuperação restantes: <strong>{{ codigos_restantes }}</strong>.</p>
+    <form method="post" action="{% url 'contas:mfa_codigos' %}">
+      {% csrf_token %}
+      <button type="submit" class="secondary">Gerar novos códigos de recuperação</button>
+    </form>
+    {% if not user.mfa_obrigatorio %}
+      <p><a href="{% url 'contas:mfa_desativar' %}">Desativar a verificação em duas etapas</a></p>
+    {% endif %}
+  {% else %}
+    <p>Desativada. Com ela, sua conta fica protegida mesmo que alguém descubra sua senha.</p>
+    <p><a role="button" href="{% url 'contas:mfa_ativar' %}">Ativar agora</a></p>
+  {% endif %}
+</article>
+
+<article>
+  <h2>Senha</h2>
+  <p><a href="{% url 'contas:senha_trocar' %}">Trocar senha</a></p>
+</article>
+
+<article>
+  <h2>Sessões</h2>
+  <p>Se você entrou em um computador que não é seu, encerre as outras sessões.</p>
+  <form method="post" action="{% url 'contas:sessoes_encerrar' %}">
+    {% csrf_token %}
+    <button type="submit" class="secondary">Encerrar as outras sessões</button>
+  </form>
+  <h3>Últimos acessos</h3>
+  {% if acessos %}
+    <table>
+      <thead><tr><th scope="col">Data e hora</th><th scope="col">Rede (IP aproximado)</th></tr></thead>
+      <tbody>
+        {% for acesso in acessos %}
+          <tr><td>{{ acesso.criado_em|date:"d/m/Y H:i" }}</td><td>{{ acesso.ip_truncado|default:"—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Nenhum acesso registrado.</p>
+  {% endif %}
+</article>
+{% endblock %}

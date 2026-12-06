@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Trocar senha · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Trocar senha</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Salvar</button>
+  </form>
+</article>
+{% endblock %}
