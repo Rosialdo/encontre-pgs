@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Novo convite · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Novo convite</h1>
+  <p>A pessoa recebe um link por e-mail, válido por 72 horas, para criar a própria senha.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="mensagem mensagem-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% for campo in form %}{{ campo.as_field_group }}{% endfor %}
+    <button type="submit">Enviar convite</button>
+  </form>
+</article>
+{% endblock %}

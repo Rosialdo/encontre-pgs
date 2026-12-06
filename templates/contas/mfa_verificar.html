@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Verificação em duas etapas · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Verificação em duas etapas</h1>
+  <p>Digite o código de 6 dígitos do seu aplicativo autenticador. Se perdeu o celular, use um dos códigos de recuperação.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Verificar</button>
+  </form>
+</article>
+{% endblock %}

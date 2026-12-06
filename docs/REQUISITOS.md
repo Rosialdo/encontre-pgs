@@ -241,8 +241,9 @@ Prioridade: **M** = MVP obrigatório · **D** = desejável no MVP · **F** = fut
 
 | Dado | Titular | Finalidade | Base legal | Quem vê | Retenção |
 |---|---|---|---|---|---|
-| Nome, e-mail, telefone (opcional) | Líder/Admin | Acesso ao sistema e contato administrativo | Art. 11, I (consentimento) — o vínculo com a igreja o torna sensível | Próprio usuário, admin da igreja, coordenação | Enquanto ativo + 6 meses após desativação → anonimizar |
-| Hash da senha (Argon2id), segredo TOTP (cifrado) | Líder/Admin | Autenticação | Art. 11, II, "g" (prevenção à fraude e segurança do titular) | Ninguém (sistema) | Enquanto a conta existir |
+| Nome, e-mail, telefone (opcional) | Líder/Admin/Coordenação | Acesso ao sistema e contato administrativo | Art. 11, I (consentimento) — o vínculo com a igreja o torna sensível. **Todos os papéis** marcam, ao ativar a conta, uma caixa de consentimento separada dos Termos e não pré-marcada (`consentimento_versao`, `consentimento_em`). Revogação: desativar a conta | Próprio usuário, admin da igreja, coordenação | Enquanto ativo + 6 meses após desativação → anonimizar |
+| Hash da senha (Argon2id), segredo TOTP (cifrado), códigos de recuperação (sha256) | Líder/Admin/Coordenação | Autenticação | Art. 11, II, "g" (prevenção à fraude e segurança do titular) | Ninguém (sistema) | Enquanto a conta existir |
+| Tentativas de login malsucedidas (e-mail digitado, IP completo, data/hora) e histórico de bloqueios (só `sha256(e-mail\|ip)`) | Quem tenta entrar | Bloqueio por excesso de tentativas (django-axes) | Art. 11, II, "g" (prevenção à fraude e segurança) | Coordenação (Django Admin) | **30 dias** (rotina diária); sem histórico de logins bem-sucedidos do axes |
 | **Endereço exato e ponto exato do PG** | Anfitrião/Líder | Verificação pelo admin e envio ao visitante (pelo líder) | Art. 11, I | Líder, admin da igreja, coordenação | Enquanto o PG existir; apagar ao arquivar + 30 dias |
 | Ponto **aproximado** do PG | — (não identifica a casa) | Exibir no mapa | — | Público | Enquanto publicado |
 | Nome, contato, mensagem do **visitante** | Visitante | Permitir que o líder o contate | Art. 11, I (consentimento na caixa do formulário) | **Só o líder do PG** | **30 dias** → exclusão automática |

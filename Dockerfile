@@ -51,6 +51,7 @@ RUN DJANGO_SETTINGS_MODULE=config.settings.prod \
     ADMIN_URL=build/ \
     FIELD_ENCRYPTION_KEYS=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
     DATABASE_URL=postgis://build@localhost/build \
+    MEMCACHED_LOCATION=localhost:11211 \
     python manage.py collectstatic --noinput
 
 RUN useradd --system --uid 10001 --home-dir /app app

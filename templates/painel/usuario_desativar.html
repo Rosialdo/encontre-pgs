@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Desativar usuário · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Desativar {{ alvo.nome }}?</h1>
+  <p>A pessoa não conseguirá mais entrar e as sessões abertas serão encerradas. A conta não é apagada de imediato.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="contrast">Desativar</button>
+    <a href="{% url 'painel:usuarios' %}">Cancelar</a>
+  </form>
+</article>
+{% endblock %}

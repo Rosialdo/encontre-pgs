@@ -59,3 +59,51 @@ def test_html_sem_script_ou_style_inline_e_sem_origem_externa(resposta):
     assert not re.search(r"\son[a-z]+\s*=", html, flags=re.I)  # onclick= etc.
     # Nenhum recurso de terceiros (CDN, fontes, rastreadores).
     assert not re.search(r"""(?:src|href)\s*=\s*["']?(?:https?:)?//""", html, flags=re.I)
+
+
+# --- Páginas novas do M1 também sem inline e sem terceiros [SEC-21, RNF-09] ---------
+
+
+def _verificar_html(html):
+    for tag in re.findall(r"<script\b[^>]*>", html, flags=re.I):
+        assert 'src="/static/' in tag, tag
+    assert not re.search(r"<style\b", html, flags=re.I)
+    assert not re.search(r"\sstyle\s*=", html, flags=re.I)
+    assert not re.search(r"\son[a-z]+\s*=", html, flags=re.I)
+    assert not re.search(r"""(?:src|href)\s*=\s*["']?(?:https?:)?//""", html, flags=re.I)
+
+
+@pytest.mark.parametrize(
+    "caminho",
+    ["/entrar/", "/termos/", "/consentimento/", "/senha/recuperar/", "/convite/invalido/"],
+)
+def test_paginas_publicas_do_m1_sem_inline(client, caminho):
+    resposta = client.get(caminho)
+    assert resposta.status_code == 200
+    _verificar_html(resposta.content.decode())
+
+
+def test_paginas_do_painel_sem_inline(client, coordenacao, lider):
+    from tests.conftest import entrar
+    from tests.factories import criar_convite
+
+    _, token = criar_convite()
+    client.get(f"/convite/{token}/")
+    _verificar_html(client.get("/convite/aceitar/").content.decode())
+    entrar(client, coordenacao)
+    for caminho in (
+        "/painel/",
+        "/painel/convites/",
+        "/painel/convites/novo/",
+        "/painel/usuarios/",
+        f"/painel/usuarios/{lider.pk}/desativar/",
+        "/painel/seguranca/",
+        "/painel/seguranca/senha/",
+    ):
+        resposta = client.get(caminho)
+        assert resposta.status_code == 200, caminho
+        _verificar_html(resposta.content.decode())
+    client.logout()
+    entrar(client, lider)
+    for caminho in ("/painel/seguranca/mfa/ativar/",):
+        _verificar_html(client.get(caminho).content.decode())

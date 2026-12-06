@@ -1,0 +1,13 @@
+{% autoescape off %}
+Olá!
+
+Você foi convidado(a) para o Mapa de PGs BV como {{ papel }}{% if igreja %} em {{ igreja }}{% endif %}.
+
+Para ativar sua conta e criar sua senha, acesse o link abaixo (válido por {{ validade_horas }} horas e de uso único):
+
+{{ link }}
+
+Se você não esperava este convite, ignore este e-mail.
+
+Mapa de PGs BV
+{% endautoescape %}

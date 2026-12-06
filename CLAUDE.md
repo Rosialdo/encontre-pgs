@@ -27,7 +27,7 @@ Localizador público de **Pequenos Grupos (PGs)** da Igreja Adventista na **áre
 - Auth: `argon2-cffi`, `django-otp` (TOTP) + `qrcode`, `django-axes`
 - Segurança: `django-csp`, `django-ratelimit`, `cryptography` (Fernet/MultiFernet)
 - Config: `django-environ` · Arquivos estáticos: `whitenoise` · Servidor: `gunicorn` + **Caddy**
-- Rotinas: `manage.py tarefas_diarias` executado por **supercronic** (contêiner `cron`). **Sem Celery/Redis.**
+- Rotinas: `manage.py tarefas_diarias` executado por **supercronic** (contêiner `cron`). **Sem Celery/Redis; memcached permitido apenas para cache e rate limit.**
 - Testes/qualidade: `pytest`, `pytest-django`, `factory-boy`, `coverage`, `ruff`, `bandit`, `pip-audit`
 - Dependências fixadas em `requirements/*.txt` (gerados com `pip-tools`). Só adicione dependência de código aberto, mantida e com justificativa no PR.
 
@@ -63,7 +63,7 @@ Localizador público de **Pequenos Grupos (PGs)** da Igreja Adventista na **áre
 ```bash
 make up            # docker compose up -d --build
 make migrate       # python manage.py migrate
-make superuser     # cria usuário COORDENACAO (comando custom criar_coordenacao)
+make superuser EMAIL=x  # convite de COORDENACAO (link só no terminal; criar_coordenacao)
 make seed          # dados FICTÍCIOS de desenvolvimento (igrejas, líderes, PGs)
 make test          # pytest com coverage (falha se < 80% nos apps de domínio)
 make lint          # ruff check + ruff format --check

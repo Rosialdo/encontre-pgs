@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Ativar verificação em duas etapas · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Ativar verificação em duas etapas</h1>
+  {% if user.mfa_obrigatorio %}
+    <p>Para administradores e coordenação, esta etapa é obrigatória: o painel fica bloqueado até ela ser concluída.</p>
+  {% endif %}
+  <ol>
+    <li>Instale um aplicativo autenticador de código aberto (por exemplo, Aegis, FreeOTP+ ou 2FAS).</li>
+    <li>No aplicativo, escaneie o QR code abaixo. Se não conseguir, digite a chave manualmente.</li>
+    <li>Digite o código de 6 dígitos que aparece no aplicativo.</li>
+  </ol>
+  <img class="qr-mfa" src="{{ qr }}" alt="QR code para configurar o aplicativo autenticador" width="240" height="240">
+  <p>Chave para digitar: <span class="segredo">{{ segredo_b32 }}</span></p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Ativar</button>
+  </form>
+</article>
+{% endblock %}

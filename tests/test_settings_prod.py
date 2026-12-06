@@ -21,6 +21,7 @@ def test_check_deploy_sem_avisos():
         "ALLOWED_HOSTS": "pgs.exemplo.org",
         "ADMIN_URL": "gestao-abc123/",
         "DATABASE_URL": "postgis://usuario:senha@db:5432/pgs",
+        "MEMCACHED_LOCATION": "memcached:11211",
     }
     env.pop("DEBUG", None)
     resultado = subprocess.run(

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Desativar verificação em duas etapas · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Desativar verificação em duas etapas</h1>
+  <p>Sem a verificação em duas etapas, a senha passa a ser a única proteção da conta e precisa ter pelo menos 15 caracteres. Se a sua senha atual for mais curta, defina uma nova aqui.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit" class="secondary">Desativar</button>
+  </form>
+</article>
+{% endblock %}

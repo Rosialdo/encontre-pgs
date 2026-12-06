@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}{{ texto.titulo }} · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>{{ texto.titulo }}</h1>
+  <p><small>Versão {{ texto.versao }}</small></p>
+  {% for paragrafo in texto.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
+</article>
+{% endblock %}

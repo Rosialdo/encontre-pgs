@@ -8,5 +8,7 @@ qrcode
 django-axes
 django-csp>=4.0
 django-ratelimit
+# Cliente do memcached para o PyMemcacheCache (cache e rate limit, DECISOES D-M1-01).
+pymemcache
 cryptography
 whitenoise

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Recuperar senha · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Recuperar senha</h1>
+  <p>Informe o e-mail da sua conta. Se ele estiver cadastrado, enviaremos um link para criar uma nova senha.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Enviar link</button>
+  </form>
+</article>
+{% endblock %}

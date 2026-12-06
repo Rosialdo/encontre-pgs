@@ -20,10 +20,10 @@ build:
 
 migrate:
 	$(RUN) python manage.py migrate
-	$(RUN) python manage.py createcachetable
 
-superuser: ## comando criar_coordenacao chega no M1
-	$(RUN) python manage.py criar_coordenacao
+superuser: ## convite de Coordenação: make superuser EMAIL=pessoa@exemplo.org [CONFIRMAR=1]
+	@test -n "$(EMAIL)" || (echo "Use: make superuser EMAIL=pessoa@exemplo.org" && exit 1)
+	$(RUN) python manage.py criar_coordenacao "$(EMAIL)" $(if $(CONFIRMAR),--confirmar,)
 
 seed: ## dados fictícios (comando chega com os PGs, M3)
 	$(RUN) python manage.py seed

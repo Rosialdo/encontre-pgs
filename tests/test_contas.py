@@ -3,6 +3,7 @@
 import uuid
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.urls import URLPattern, URLResolver, get_resolver
@@ -32,6 +33,8 @@ def _rotas(padroes, prefixo=""):
 
 def test_sem_rota_publica_de_cadastro():
     for rota, nome in _rotas(get_resolver().url_patterns):
+        if rota.startswith(settings.ADMIN_URL):
+            continue  # Django Admin: só Coordenação com MFA (test_admin_django)
         alvo = f"{rota} {nome}".lower()
         assert not any(p in alvo for p in PALAVRAS_DE_CADASTRO), rota
 

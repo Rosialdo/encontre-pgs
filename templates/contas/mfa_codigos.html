@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Códigos de recuperação · Mapa de PGs BV{% endblock %}
+{% block conteudo %}
+<article>
+  <h1>Seus códigos de recuperação</h1>
+  <p><strong>Guarde estes códigos em local seguro agora. Eles não serão mostrados de novo.</strong> Cada código funciona uma única vez, caso você perca o acesso ao aplicativo autenticador. Os códigos anteriores deixaram de valer.</p>
+  <ul class="codigos-recuperacao">
+    {% for codigo in codigos %}<li>{{ codigo }}</li>{% endfor %}
+  </ul>
+  <p><a role="button" href="{% url 'painel:inicio' %}">Já guardei, continuar</a></p>
+</article>
+{% endblock %}

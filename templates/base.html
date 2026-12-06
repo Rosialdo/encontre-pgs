@@ -14,15 +14,36 @@
 <body>
   <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
   <header class="container">
-    <nav>
-      <ul><li><strong>Mapa de PGs BV</strong></li></ul>
+    <nav aria-label="Principal">
+      <ul><li><a href="/" class="marca"><strong>Mapa de PGs BV</strong></a></li></ul>
+      <ul>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'painel:inicio' %}">Painel</a></li>
+          <li><a href="{% url 'contas:seguranca' %}">Segurança</a></li>
+          <li>
+            <form method="post" action="{% url 'contas:sair' %}" class="form-em-linha">
+              {% csrf_token %}
+              <button type="submit" class="secondary outline">Sair</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{% url 'contas:entrar' %}">Entrar</a></li>
+        {% endif %}
+      </ul>
     </nav>
   </header>
   <main id="conteudo" class="container">
+    {% if messages %}
+      <section aria-live="polite" class="mensagens">
+        {% for mensagem in messages %}
+          <p class="mensagem mensagem-{{ mensagem.tags }}" role="status">{{ mensagem }}</p>
+        {% endfor %}
+      </section>
+    {% endif %}
     {% block conteudo %}{% endblock %}
   </main>
   <footer class="container">
-    <small>Projeto em construção.</small>
+    <small><a href="{% url 'privacidade:termos' %}">Termos de Uso</a> · Projeto em construção.</small>
   </footer>
 </body>
 </html>

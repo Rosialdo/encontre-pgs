@@ -15,8 +15,9 @@ o Python da máquina não é usado.
 
 ```bash
 make env        # gera .env com segredos aleatórios (antes do primeiro up!)
-make up         # sobe db, web, cron e caddy
+make up         # sobe db, memcached, web, cron e caddy
 make migrate
-# http://localhost:8080
+make superuser EMAIL=voce@exemplo.org   # mostra o link de ativação da Coordenação
+# http://localhost:8080 (abra o link, crie a senha e ative a verificação em duas etapas)
 make check      # lint + segurança + testes + check --deploy
 ```
