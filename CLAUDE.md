@@ -63,7 +63,7 @@ Localizador público de **Pequenos Grupos (PGs)** da Igreja Adventista na **áre
 ```bash
 make up            # docker compose up -d --build
 make migrate       # python manage.py migrate
-make superuser     # cria usuário COORDENACAO (comando custom criar_coordenacao)
+make superuser EMAIL=x  # convite de COORDENACAO (link só no terminal; criar_coordenacao)
 make seed          # dados FICTÍCIOS de desenvolvimento (igrejas, líderes, PGs)
 make test          # pytest com coverage (falha se < 80% nos apps de domínio)
 make lint          # ruff check + ruff format --check

@@ -82,10 +82,14 @@ classDiagram
         +Papel papel
         +Igreja igreja «null p/ Coordenação»
         +bool is_active
-        +bool mfa_ativo
+        +bool mfa_ativo «propriedade: TOTP confirmado»
         +datetime termos_aceitos_em
         +str termos_versao
+        +datetime consentimento_em
+        +str consentimento_versao
+        +int versao_sessao «incrementar derruba as sessões»
         +datetime criado_em
+        +datetime desativado_em
         +pode_ver_pg(pg) bool
         +pode_aprovar(pg) bool
     }
@@ -183,11 +187,47 @@ classDiagram
         +str email
         +Papel papel
         +Igreja igreja
-        +str token_hash
+        +str token_hash «sha256»
+        +datetime criado_em
         +datetime expira_em «+72h»
         +datetime usado_em
-        +Usuario criado_por
+        +datetime revogado_em
+        +Usuario criado_por «null = comando»
         +valido() bool
+    }
+
+    class TokenRecuperacaoSenha {
+        +UUID id
+        +Usuario usuario
+        +str token_hash «sha256»
+        +datetime criado_em
+        +datetime expira_em «+1h»
+        +datetime usado_em
+    }
+
+    class DispositivoTOTP {
+        +Usuario user
+        +bytes segredo «cifrado (MultiFernet)»
+        +bigint last_t «impede reuso»
+        +bool confirmed
+        +verify_token(codigo) bool
+    }
+
+    class DispositivoRecuperacao {
+        +Usuario user
+        +gerar_codigos() list «10, mostrados uma vez»
+        +verify_token(codigo) bool
+    }
+
+    class CodigoRecuperacao {
+        +str codigo_hash «sha256»
+        +datetime usado_em
+    }
+
+    class HistoricoBloqueio {
+        +str chave «sha256(email|ip)»
+        +int bloqueios
+        +datetime ultimo_bloqueio_em
     }
 
     class Reporte {
@@ -232,6 +272,10 @@ classDiagram
     Convite "*" --> "0..1" Igreja
     Usuario "1" --> "*" Convite : cria
     Usuario "0..1" --> "*" RegistroAuditoria : gera
+    Usuario "1" --> "*" TokenRecuperacaoSenha : recupera
+    Usuario "1" --> "0..1" DispositivoTOTP : MFA
+    Usuario "1" --> "0..1" DispositivoRecuperacao : MFA
+    DispositivoRecuperacao "1" --> "*" CodigoRecuperacao : contém
     AreaUrbana ..> PequenoGrupo : valida ponto
 ```
 
@@ -263,6 +307,10 @@ erDiagram
     USUARIO ||--o{ CONVITE : "cria"
     IGREJA ||--o{ CONVITE : "destino"
     USUARIO ||--o{ REGISTRO_AUDITORIA : "gera"
+    USUARIO ||--o{ TOKEN_RECUPERACAO_SENHA : "recupera"
+    USUARIO ||--o| DISPOSITIVO_TOTP : "MFA"
+    USUARIO ||--o| DISPOSITIVO_RECUPERACAO : "MFA"
+    DISPOSITIVO_RECUPERACAO ||--o{ CODIGO_RECUPERACAO : "contém"
 
     IGREJA {
         uuid id PK
@@ -284,6 +332,11 @@ erDiagram
         bool is_active
         timestamptz termos_aceitos_em
         varchar termos_versao
+        timestamptz consentimento_em
+        varchar consentimento_versao
+        int versao_sessao
+        timestamptz criado_em
+        timestamptz desativado_em "nullable"
     }
     BAIRRO {
         int id PK
@@ -337,9 +390,45 @@ erDiagram
         varchar papel
         uuid igreja_id FK
         varchar token_hash UK
+        timestamptz criado_em
         timestamptz expira_em
         timestamptz usado_em
-        uuid criado_por_id FK
+        timestamptz revogado_em
+        uuid criado_por_id FK "nullable"
+    }
+    TOKEN_RECUPERACAO_SENHA {
+        uuid id PK
+        uuid usuario_id FK
+        varchar token_hash UK
+        timestamptz criado_em
+        timestamptz expira_em
+        timestamptz usado_em
+    }
+    DISPOSITIVO_TOTP {
+        int id PK
+        uuid user_id FK "UK"
+        bytea segredo "cifrado"
+        bigint last_t
+        bool confirmed
+        int throttling_failure_count
+    }
+    DISPOSITIVO_RECUPERACAO {
+        int id PK
+        uuid user_id FK "UK"
+        bool confirmed
+        int throttling_failure_count
+    }
+    CODIGO_RECUPERACAO {
+        bigint id PK
+        int dispositivo_id FK
+        varchar codigo_hash "sha256"
+        timestamptz usado_em
+    }
+    HISTORICO_BLOQUEIO {
+        bigint id PK
+        varchar chave UK "sha256(email|ip)"
+        int bloqueios
+        timestamptz ultimo_bloqueio_em
     }
     REPORTE {
         uuid id PK
@@ -607,15 +696,18 @@ flowchart LR
 | `/pg/<slug>/reportar/` | POST | Público | Reportar problema |
 | `/api/pgs.geojson` | GET | Público | Somente campos públicos; cache de 5 min |
 | `/api/igrejas.geojson` | GET | Público | Igrejas ativas |
-| `/privacidade/`, `/termos/`, `/titular/` | GET/POST | Público | LGPD |
+| `/privacidade/`, `/termos/`, `/consentimento/`, `/titular/` | GET/POST | Público | LGPD (textos versionados) |
 | `/solicitacao/apagar/<token>/` | GET/POST | Público | Revogar e apagar a solicitação |
-| `/convite/<token>/` | GET/POST | Público (token) | Ativar conta |
-| `/entrar/`, `/sair/`, `/senha/` | — | — | Autenticação |
+| `/convite/<token>/` → `/convite/aceitar/` | GET/POST | Público (token) | Ativar conta (o token sai da URL) |
+| `/entrar/`, `/entrar/verificacao/`, `/sair/` (POST) | — | — | Login, 2º fator (TOTP ou código de recuperação), logout |
+| `/senha/recuperar/`, `/senha/redefinir/<token>/` → `/senha/redefinir/` | GET/POST | Público (token) | Recuperação de senha |
 | `/painel/` | GET | Logado | Painel conforme o papel |
+| `/painel/seguranca/…` | GET/POST | Logado | MFA, códigos de recuperação, troca de senha, encerrar sessões, últimos acessos |
+| `/painel/convites/…` | GET/POST | Admin/Coord. | Convites: criar, reenviar, revogar (escopo) |
+| `/painel/usuarios/…` | GET/POST | Admin/Coord. | Lista e desativação (escopo) |
 | `/painel/pgs/…` | CRUD | Líder (os seus) | Gestão de PGs |
 | `/painel/solicitacoes/…` | GET/POST | Líder | Caixa de solicitações |
 | `/painel/aprovacoes/…` | GET/POST | Admin/Coord. | Fila de aprovação |
-| `/painel/lideres/…` | CRUD | Admin/Coord. | Convites e desativação |
 | `/painel/reportes/…` | GET/POST | Admin/Coord. | Moderação |
 | `/painel/indicadores/` | GET | Admin/Coord. | Só agregados |
 | `/painel/auditoria/` | GET | Admin/Coord. | Logs (escopo) |
