@@ -1,0 +1,12 @@
+# Dependências de execução (todas de código aberto, licenças permissivas).
+Django>=5.2,<5.3
+django-environ
+psycopg[binary]
+argon2-cffi
+django-otp
+qrcode
+django-axes
+django-csp>=4.0
+django-ratelimit
+cryptography
+whitenoise
