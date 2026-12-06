@@ -1,0 +1,12 @@
+-c base.txt
+-c prod.txt
+-r prod.in
+pytest
+pytest-django
+factory-boy
+Faker
+coverage[toml]
+ruff
+bandit[toml]
+pip-audit
+pip-tools

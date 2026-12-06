@@ -1,0 +1,2 @@
+# Fuso do contêiner: UTC. 07:00 UTC = 03:00 em America/Boa_Vista.
+0 7 * * * python /app/manage.py tarefas_diarias

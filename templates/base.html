@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Configuração do HTMX sem eval e sem <style> injetado (CSP) [SEC-21]. #}
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+  <title>{% block titulo %}Mapa de PGs BV{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/pico/pico.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  {% block cabecalho_extra %}{% endblock %}
+</head>
+<body>
+  <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <header class="container">
+    <nav>
+      <ul><li><strong>Mapa de PGs BV</strong></li></ul>
+    </nav>
+  </header>
+  <main id="conteudo" class="container">
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="container">
+    <small>Projeto em construção.</small>
+  </footer>
+</body>
+</html>
