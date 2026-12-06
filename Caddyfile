@@ -1,0 +1,9 @@
+# Desenvolvimento: HTTP em localhost:8080. HTTPS e HSTS de produção no M7 [SEC-20].
+:80 {
+	encode gzip
+	reverse_proxy web:8000
+	log {
+		output stdout
+		format console
+	}
+}

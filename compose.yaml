@@ -1,0 +1,67 @@
+# Ambiente de desenvolvimento. Produção: compose.prod.yaml (M7).
+name: encontre-pgs
+
+x-app: &app
+  build:
+    context: .
+    args:
+      REQUIREMENTS: dev
+  image: encontre-pgs-web:dev
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
+  volumes:
+    - .:/app
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: pgs
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:-postgres-dev}
+      APP_DB_USER: pgs_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-pgs_app}
+      APP_DB_CREATEDB: "1"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./docker/db/20-papel-app.sh:/docker-entrypoint-initdb.d/20-papel-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pgs"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Sem porta publicada: só a rede interna alcança o banco [SEC-15].
+    networks: [interna]
+
+  web:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8000
+    networks: [interna, borda]
+
+  cron:
+    <<: *app
+    command: supercronic /app/crontab
+    networks: [interna, borda]
+
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [web]
+    networks: [borda]
+
+networks:
+  interna:
+    internal: true
+  borda: {}
+
+volumes:
+  dbdata: {}
